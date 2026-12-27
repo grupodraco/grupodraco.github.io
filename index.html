@@ -913,7 +913,7 @@
     $('send').onclick = () => {
       const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
       const msg = entries.length
-        ? 'Hola, deseo cotizar:
+        ? 'Hola, deseo cotizar:\n'
 ' + entries.map(([id, qty]) => `• ${qty}x ${products[Number(id)].name}`).join('
 ')
         : 'Hola, deseo información sobre sus productos y servicios.';
