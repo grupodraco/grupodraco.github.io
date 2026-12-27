@@ -913,9 +913,7 @@
     $('send').onclick = () => {
       const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
       const msg = entries.length
-        ? 'Hola, deseo cotizar:\n'
-' + entries.map(([id, qty]) => `• ${qty}x ${products[Number(id)].name}`).join('
-')
+        ? 'Hola, deseo cotizar:\n' + entries.map(([id, qty]) => `• ${qty}x ${products[Number(id)].name}`).join('\n')
         : 'Hola, deseo información sobre sus productos y servicios.';
       window.open('https://wa.me/51949968865?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     };
