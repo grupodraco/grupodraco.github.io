@@ -581,10 +581,57 @@
       section { padding: 54px 0; }
       .hero { padding: 50px 0; }
     }
+
+    /* ===== Movimiento ===== */
+    .progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--accent), #38bdf8); transform-origin: left; transform: scaleX(0); z-index: 130; }
+    header { transition: box-shadow .3s; }
+    header.scrolled { box-shadow: 0 10px 30px rgba(7,19,38,.35); }
+    .nav-wrap { transition: min-height .3s; }
+    @media (min-width: 681px) { header.scrolled .nav-wrap { min-height: 64px; } }
+    nav a:not(.nav-cta) { position: relative; }
+    nav a:not(.nav-cta)::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--accent); transform: scaleX(0); transition: transform .25s; }
+    nav a:not(.nav-cta):hover::after, nav a.current::after { transform: scaleX(1); }
+
+    .hero { position: relative; }
+    #net { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .hero-grid { position: relative; }
+    .hero-card { position: relative; aspect-ratio: 1; align-items: center; border-radius: 50%; width: 100%; max-width: 360px; justify-self: center;
+      background: repeating-radial-gradient(circle, transparent 0 43px, rgba(125,211,252,.18) 44px 45px); }
+    .hero-card::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 270deg, rgba(56,189,248,.45) 360deg); animation: sweep 4s linear infinite; }
+    .hero-logo { position: relative; max-width: 62%; aspect-ratio: 1; border-radius: 50%; animation: float 5s ease-in-out infinite; box-shadow: var(--shadow-lg); }
+    .hero h1, .hero .badge, .hero p, .hero-actions { animation: rise .7s ease both; }
+    .hero h1 { animation-delay: .1s; } .hero p { animation-delay: .2s; } .hero-actions { animation-delay: .3s; }
+
+    .marquee { background: var(--primary); color: #fff; overflow: hidden; padding: 16px 0; font-weight: 700; white-space: nowrap; }
+    .marquee div { display: inline-flex; animation: slide 28s linear infinite; }
+    .marquee span { padding-right: 48px; }
+    .marquee:hover div { animation-play-state: paused; }
+
+    .pre { opacity: 0; }
+    .card:hover .service-icon, .trust-item:hover .trust-icon { animation: wiggle .5s ease; }
+    .trust-item { transition: transform .25s; } .trust-item:hover { transform: translateY(-4px); }
+    #toggle.bump { animation: bump .45s ease; }
+    .cartbox.show { animation: rise .25s ease; }
+    .toast { bottom: 90px; }
+    .floating { gap: 0; white-space: pre; }
+    .wa-pulse { animation: pulse 2.2s infinite; }
+
+    @keyframes sweep { to { transform: rotate(360deg); } }
+    @keyframes float { 50% { transform: translateY(-10px); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+    @keyframes slide { to { transform: translateX(-50%); } }
+    @keyframes wiggle { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+    @keyframes bump { 40% { transform: scale(1.18); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,.7); } 70%,100% { box-shadow: 0 0 0 14px rgba(22,163,74,0); } }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
 
+  <div class="progress" id="progress"></div>
   <header>
     <div class="container nav-wrap">
       <a class="brand" href="#inicio">
@@ -604,13 +651,14 @@
   </header>
 
   <section class="hero" id="inicio">
+    <canvas id="net" aria-hidden="true"></canvas>
     <div class="container hero-grid">
       <div>
         <div class="badge">📍 Trujillo, Perú · Hogar y Empresas</div>
         <h1>Tecnología y seguridad para tu hogar y negocio</h1>
         <p>Venta de computadoras, laptops, cámaras de seguridad y equipos de redes. Instalación profesional y soporte técnico con garantía.</p>
         <div class="hero-actions">
-          <a class="btn btn-wa" href="https://wa.me/51949968865" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+          <a class="btn btn-wa wa-pulse" href="https://wa.me/51949968865" target="_blank" rel="noopener">Consultar por WhatsApp</a>
           <a class="btn btn-outline" href="#proyectos">Ver proyectos</a>
         </div>
       </div>
@@ -690,6 +738,8 @@
       </div>
     </div>
   </section>
+
+  <div class="marquee" aria-hidden="true"><div><span>Cámaras de seguridad</span><span>Computadoras y laptops</span><span>Redes y cableado</span><span>Torres y enlaces</span><span>Alarmas</span><span>Soporte técnico</span><span>Cámaras de seguridad</span><span>Computadoras y laptops</span><span>Redes y cableado</span><span>Torres y enlaces</span><span>Alarmas</span><span>Soporte técnico</span><span>Cámaras de seguridad</span><span>Computadoras y laptops</span><span>Redes y cableado</span><span>Torres y enlaces</span><span>Alarmas</span><span>Soporte técnico</span><span>Cámaras de seguridad</span><span>Computadoras y laptops</span><span>Redes y cableado</span><span>Torres y enlaces</span><span>Alarmas</span><span>Soporte técnico</span></div></div>
 
   <section id="proyectos">
     <div class="container">
@@ -924,6 +974,89 @@
     $('year').textContent = new Date().getFullYear();
     renderCatalog();
     renderCart();
+
+    // ===== Movimiento =====
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Barra de avance, cabecera y sección activa
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $('progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      document.querySelector('header').classList.toggle('scrolled', scrollY > 20);
+      let current = 'inicio';
+      document.querySelectorAll('section[id]').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * 0.4) current = s.id; });
+      document.querySelectorAll('#mainNav a').forEach(a => a.classList.toggle('current', a.getAttribute('href') === '#' + current));
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Aparición al hacer scroll
+    function animateIn(el, delay) {
+      el.classList.remove('pre');
+      el.animate([{ opacity: 0, transform: 'translateY(32px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 600, delay, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
+    }
+    const io = !calm && 'IntersectionObserver' in window && new IntersectionObserver(found => {
+      found.filter(e => e.isIntersecting).forEach((e, i) => { io.unobserve(e.target); animateIn(e.target, i * 100); });
+    }, { threshold: 0.12 });
+    function reveal(selector) {
+      if (io) document.querySelectorAll(selector).forEach(el => { el.classList.add('pre'); io.observe(el); });
+    }
+    reveal('.trust-item, .section-head, .card, .project-card, .contact-item, .map-wrap');
+
+    // Animar el catálogo al filtrar
+    document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => {
+      if (!calm) document.querySelectorAll('#catalogo .card').forEach((c, i) => animateIn(c, i * 80));
+    }));
+
+    // Rebote del botón de consultas al agregar
+    $('catalogo').addEventListener('click', e => {
+      if (!e.target.closest('.add')) return;
+      const t = $('toggle');
+      t.classList.remove('bump'); void t.offsetWidth; t.classList.add('bump');
+    });
+
+    // Red de nodos en la portada
+    (() => {
+      const c = $('net'), x = c.getContext('2d'), hero = $('inicio');
+      let w, h, dots, visible = true;
+      function size() {
+        w = hero.offsetWidth; h = hero.offsetHeight;
+        c.width = w; c.height = h;
+        dots = Array.from({ length: Math.min(70, Math.floor(w / 18)) }, () => ({
+          x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5 }));
+        draw();
+      }
+      function draw() {
+        x.clearRect(0, 0, w, h);
+        dots.forEach((a, i) => {
+          x.fillStyle = 'rgba(186,230,253,.6)';
+          x.beginPath(); x.arc(a.x, a.y, 2, 0, 7); x.fill();
+          for (const b of dots.slice(i + 1)) {
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 120) {
+              x.strokeStyle = `rgba(125,211,252,${(1 - d / 120) * .3})`;
+              x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+            }
+          }
+        });
+      }
+      function loop() {
+        if (visible) {
+          dots.forEach(d => {
+            d.x += d.vx; d.y += d.vy;
+            if (d.x < 0 || d.x > w) d.vx *= -1;
+            if (d.y < 0 || d.y > h) d.vy *= -1;
+          });
+          draw();
+        }
+        requestAnimationFrame(loop);
+      }
+      size();
+      addEventListener('resize', size);
+      if ('IntersectionObserver' in window) new IntersectionObserver(e => visible = e[0].isIntersecting).observe(hero);
+      if (!calm) loop();
+    })();
   </script>
 </body>
 </html>
